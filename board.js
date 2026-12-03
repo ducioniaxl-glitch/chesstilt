@@ -41,7 +41,7 @@ function taken(b,col){const start={P:8,N:2,B:2,R:2,Q:1},pt={P:1,N:3,B:3,R:5,Q:9}
 /* fim de jogo */
 function showOver(end){const o=$("over"),d=o.firstChild,win=end.r==myc;d.innerHTML="";const g=game;
  d.append(E("div","ic",end.r=="d"?"🤝":win?"🏆":myc?"🏳️":"♚"),E("b","",end.r=="d"?"Empate":!myc?NAME[end.r]+" vencem":win?"Você venceu!":"Você perdeu"),E("div","mut",end.why||""),
-  Bt("🔍 Analisar partida",()=>{o.style.display="none";location.hash="an-"+g.id}),
+  Bt("🔍 Analisar partida",()=>{o.style.display="none";location.hash="an-"+g.id}),g.local?"":Bt("🔁 Revanche",()=>{o.style.display="none";rematch(g)}),
   g.local?Bt("Jogar de novo",()=>{o.style.display="none";startBot(g.bot)},"sec"):Bt("Nova partida",()=>{o.style.display="none";location.hash="play"},"sec"),
   Bt("Ver tabuleiro",()=>o.style.display="none","sec"));o.style.display="grid"}
 $("over").onclick=e=>{if(e.target==$("over"))$("over").style.display="none"};
@@ -56,10 +56,10 @@ function botAsk(s,L){return new Promise(done=>{const sync=()=>done(botMove(s,L))
 
 /* ícones do menu e capas das telas */
 (function(){const I={play:'<path d="M6 21h12M8 18h8c0-5 3-6 1-10-1-3-4-4-7-4L9 3v3l-4 6 2 2 4-2c0 2-3 3-3 6z"/>',bots:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13v1M15 13v1M9 17h6"/>',
- puz:'<path d="M9 4a2 2 0 014 0h5v5a2 2 0 010 4v7h-6a2 2 0 00-4 0H4v-6a2 2 0 000-4V4z"/>',friends:'<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-8 12-8 12 0M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6"/>',
+ puz:'<path d="M9 4a2 2 0 014 0h5v5a2 2 0 010 4v7h-6a2 2 0 00-4 0H4v-6a2 2 0 000-4V4z"/>',top:'<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8"/>',friends:'<circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-8 12-8 12 0M16 5a3 3 0 010 6M18 14c2 1 3 3 3 6"/>',
  games:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>',prof:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
  document.querySelectorAll("#nav a[data-h]").forEach(a=>a.querySelector("i").innerHTML=`<svg viewBox="0 0 24 24">${I[a.dataset.h]}</svg>`);
- for(const[v,t,s,p]of[["play","Sua vez de brilhar","Escolha o tempo e encontre um adversário.","N"],["bots","Desafie os bots","Cinco níveis para treinar sem valer rating.","q"],["puz","Puzzles","Encontre o xeque-mate e suba seu rating.","B"],["friends","Amigos","Adicione e desafie quem você conhece.","P"],["games","Suas partidas","Reveja e analise cada lance.","r"],["set","Do seu jeito","Tabuleiro, peças, sons e jogabilidade.","n"]]){
+ for(const[v,t,s,p]of[["play","Sua vez de brilhar","Escolha o tempo e encontre um adversário.","N"],["bots","Desafie os bots","Cinco níveis para treinar sem valer rating.","q"],["puz","Puzzles","Encontre o xeque-mate e suba seu rating.","B"],["friends","Amigos","Adicione e desafie quem você conhece.","P"],["top","Ranking","Os melhores jogadores do ChessTilt.","K"],["games","Suas partidas","Reveja e analise cada lance.","r"],["set","Do seu jeito","Tabuleiro, peças, sons e jogabilidade.","n"]]){
   const d=E("div","hero"),art=E("div","art");art.innerHTML=pcs(p);d.append(E("h1","",t),E("p","",s),art);$("v-"+v).prepend(d)}
  document.querySelectorAll("#v-play .card h2,#v-play .card p.mut,#v-bots .card h2,#v-bots .card p.mut,#v-games .card h2").forEach(x=>x.remove());
  const sel=$("bcol"),row=sel.parentNode,seg=E("div","seg");for(const[v,l]of[["w","♔ Brancas"],["r","🎲 Aleatório"],["b","♚ Pretas"]]){const b=E("button",v=="r"?"on":"",l);b.onclick=()=>{sel.value=v;[...seg.children].forEach(c=>c.classList.toggle("on",c==b))};seg.append(b)}

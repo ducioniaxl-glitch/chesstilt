@@ -40,16 +40,17 @@ function onGame(p){const n=p.new;
 function route(){const x=h()||"play";
  document.querySelectorAll(".view").forEach(v=>v.style.display="none");anStop();
  document.querySelectorAll("#nav a[data-h]").forEach(a=>a.classList.toggle("on",a.dataset.h==(x.startsWith("an-")?"games":x.split("-")[0])));
- sel=null;flipDirty=false;$("over").style.display="none";if(!x.startsWith("g-"))game=null;
+ sel=null;flipDirty=false;$("over").style.display="none";if(!x.startsWith("g-")){game=null;leaveG()}
  if(x.startsWith("g-")){$("game").style.display="flex";openGame(x.slice(2))}
  else if(x.startsWith("an-")){$("v-an").style.display="";anOpen(x.slice(3))}
  else if(x=="games"){$("v-games").style.display="";loadGames()}
  else if(x=="puz"){$("v-puz").style.display="";pz?pzDraw():pzNext()}
+ else if(x=="top"){$("v-top").style.display="";loadTop()}
  else if(x=="set"){$("v-set").style.display=""}
  else if(x=="bots"){$("v-bots").style.display=""}
  else if(x=="friends"){$("v-friends").style.display="";loadFriends()}
  else if(x=="prof"||x.startsWith("u-")){$("v-prof").style.display="";profile(x=="prof"?null:x.slice(2))}
- else $("v-play").style.display="";
+ else{$("v-play").style.display="";loadLive()}
  refresh()}
 document.querySelectorAll("#nav a[data-h]").forEach(a=>a.onclick=()=>{location.hash=a.dataset.h});
 window.addEventListener("hashchange",()=>me&&route());
@@ -71,14 +72,14 @@ function drawTc(){const b=$("tcs");b.innerHTML="";for(const[n,f]of[["⚡ Bullet"
 $("bfind").onclick=async()=>{const t=TC[tcI];$("bfind").disabled=true;const{data,error}=await sb.rpc("find_game",{p_min:t[0],p_inc:t[1]});$("bfind").disabled=false;
  if(error)return alert(error.message);const{data:g}=await sb.from("games").select("status").eq("id",data).maybeSingle();
  if(g&&g.status=="active")location.hash="g-"+data;else refresh()};
-async function loadFriends(){const{data}=await sb.from("friendships").select("*");fr=data||[];await loadNames(fr.flatMap(x=>[x.a,x.b]),1);drawFriends()}
+async function loadFriends(){const{data}=await sb.from("friendships").select("*");fr=data||[];await loadNames(fr.flatMap(x=>[x.a,x.b]),1);const{data:ag}=await sb.from("games").select("id,white,black").eq("status","active");liveOf={};(ag||[]).forEach(x=>{liveOf[x.white]=x.id;liveOf[x.black]=x.id});drawFriends()}
 const rmF=async x=>{await sb.from("friendships").delete().eq("id",x.id);loadFriends()};
 function drawFriends(){const box=$("fl");box.innerHTML="";const o=x=>x.a==me.id?x.b:x.a;let any=0;
  const add=(x,lbl,...b)=>{any=1;const r=E("div","fr"),n=E("b","",names[o(x)]+lbl);n.onclick=()=>location.hash="u-"+names[o(x)];r.append(E("span","av"+(x.status=="accepted"&&online.has(o(x))?" on":""),names[o(x)][0].toUpperCase()),n,...b);box.append(r)};
  for(const x of fr){
   if(x.status=="pending"&&x.b==me.id)add(x," quer ser seu amigo",Bt("Aceitar",async()=>{await sb.from("friendships").update({status:"accepted"}).eq("id",x.id);loadFriends()}),Bt("Recusar",()=>rmF(x),"sec"));
   else if(x.status=="pending")add(x," (pedido enviado)",Bt("Cancelar",()=>rmF(x),"sec"));
-  else add(x," ("+rates[o(x)]+")"+(online.has(o(x))?" · online":""),Bt("Desafiar",()=>challenge(o(x))),Bt("Remover",()=>rmF(x),"sec"))}
+  else add(x," ("+rates[o(x)]+")"+(online.has(o(x))?" · online":""),Bt("Desafiar",()=>challenge(o(x))),...(liveOf[o(x)]?[Bt("👁 Assistir",()=>location.hash="g-"+liveOf[o(x)],"sec")]:[]),Bt("Remover",()=>rmF(x),"sec"))}
  if(!any)box.textContent="Você ainda não tem amigos. Adicione alguém pelo nome de usuário."}
 $("bfa").onclick=async()=>{const u=$("fu").value.trim().toLowerCase(),m=$("fmsg");m.textContent="";if(!u)return;
  const{data}=await sb.from("profiles").select("id").eq("username",u).maybeSingle();
@@ -102,10 +103,10 @@ async function profile(un){const{data:p}=await sb.from("profiles").select("*").e
  const hd=E("div","phd"),tx=E("div");tx.append(E("h2","",p.username),E("div","mut","Membro desde "+new Date(p.created_at).toLocaleDateString("pt-BR")));hd.append(E("span","av",p.username[0].toUpperCase()),tx);
  const sts=E("div","sts");for(const[k,v]of[["Rating",p.rating],["Partidas",w+l+d],["Vitórias",w],["Derrotas",l],["Empates",d]]){const e=E("span","stat");e.append(E("b","",v),k);sts.append(e)}
  const bar=E("div","wdl");for(const[v,c]of[[w,"#81b64c"],[d,"#8d8a85"],[l,"#d9534f"]]){const i=E("i");i.style.cssText=`flex:${v};background:${c}`;bar.append(i)}box.append(hd,sts,bar)}
-async function openGame(id){vi=null;lastHH="";pre=null;game=null;claiming=0;$("status").textContent="Carregando…";$("board").innerHTML="";$("moves").innerHTML="";
+async function openGame(id){leaveG();vi=null;lastHH="";pre=null;game=null;claiming=0;$("status").textContent="Carregando…";$("board").innerHTML="";$("moves").innerHTML="";
  if(id=="bot"){game=bg;if(!game){$("status").textContent="Nenhuma partida contra bot em andamento.";return}claiming=0;setClk(true);render();botTurn();return}
  const{data}=await sb.from("games").select("*").eq("id",id).maybeSingle();if(!data){$("status").textContent="Partida não encontrada.";return}
- game=data;await loadNames([game.white,game.black],1);setClk(true);render()}
+ game=data;await loadNames([game.white,game.black],1);setClk(true);render();joinG(game.id)}
 const endInfo=()=>game.result?{r:game.result,why:game.why||""}:cur.end;
 function render(){if(!game)return;const st=$("status"),info=$("info");
  cur=replay(game.moves||[]);myc=game.white==me.id?"w":game.black==me.id?"b":null;
@@ -143,7 +144,7 @@ function render(){if(!game)return;const st=$("status"),info=$("info");
  if(past)st.textContent+=" · vendo lance "+vi+"/"+N0;
  $("bana").style.display=end&&N0?"":"none";
  const can=myc&&act&&!end;$("bres").style.display=$("bdraw").style.display=can?"":"none";$("bdraw").textContent=game.draw_by==me.id?"Empate oferecido":"Oferecer empate";tick()}
-function tick(){if(!game||game.local||!cur||h().slice(0,2)!="g-")return;
+function tick(){if(!game||game.local||!cur||h().slice(0,2)!="g-")return;gx();
  const live=game.status=="active"&&!game.result&&!cur.end,n=game.moves.length,on=cur.s.t,run=live&&n>=2,el=e0+performance.now()-t0;
  let w=game.clock_w,b=game.clock_b;if(run){if(on=="w")w-=el;else b-=el}
  document.querySelectorAll(".clk").forEach(c=>{const x=c.dataset.c,v=x=="w"?w:b;c.textContent=fmt(v);c.classList.toggle("low",run&&v<20000);c.classList.toggle("on",live&&x==on)});
@@ -198,3 +199,33 @@ $("bana").onclick=()=>{location.hash="an-"+game.id};
 addEventListener("keydown",e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const a={ArrowLeft:"prev",ArrowRight:"next",Home:"first",End:"last"}[e.key];if(!a)return;
  if(h().startsWith("an-")&&an){e.preventDefault();anGo(navK(a,an.i,an.N))}else if(h().startsWith("g-")&&cur){e.preventDefault();gGo(navK(a,vi??cur.hist.length,cur.hist.length))}});
 
+
+/* ---------- social: presença, chat, espectadores, revanche, ranking ---------- */
+let gch=null,gp=new Set(),gready=0,offAt=0,cmsgs=[],lastChat=0,liveOf={};
+function leaveG(){if(gch){sb.removeChannel(gch);gch=null}gp=new Set();gready=0;offAt=0;cmsgs=[];drawChat();$("chatc").style.display="none";$("brem").style.display="none";$("gx").innerHTML="";$("gx")._h=null}
+function joinG(id){leaveG();if(!game||game.local||game.id!=id)return;
+ gch=sb.channel("pg-"+id,{config:{presence:{key:me.id},broadcast:{self:true}}})
+  .on("presence",{event:"sync"},()=>{gp=new Set(Object.keys(gch.presenceState()));gready=1;gx()})
+  .on("broadcast",{event:"chat"},({payload})=>{cmsgs.push(payload);if(cmsgs.length>80)cmsgs.shift();drawChat()})
+  .subscribe(s=>{if(s=="SUBSCRIBED")gch.track({at:Date.now()})});$("chatc").style.display=""}
+function gx(){const el=$("gx");if(!el||!game||game.local||!gready)return;
+ const live=game.status=="active"&&!game.result&&!(cur&&cur.end),op=myc?(myc=="w"?game.black:game.white):null,sp=[...gp].filter(k=>k!=game.white&&k!=game.black).length;let t="";
+ if(live&&op){if(gp.has(op)){offAt=0;t="🟢 Adversário conectado"}else{if(!offAt)offAt=Date.now();const n=Math.floor((Date.now()-offAt)/1000);t="🔴 Adversário desconectado há "+n+"s"+(n>=60?' <button class="btn sm" id="bclaim">Reivindicar vitória</button>':"")}}
+ if(sp)t+=(t?" · ":"")+"👁 "+sp+" assistindo";
+ if(el._h!==t){el._h=t;el.innerHTML=t;const b=$("bclaim");if(b)b.onclick=()=>save({result:myc,why:"Abandono"})}
+ $("brem").style.display=myc&&!live&&game.status=="active"&&(game.result||(cur&&cur.end))?"":"none"}
+function drawChat(){const l=$("chatl");if(!l)return;l.innerHTML="";for(const m of cmsgs){const d=E("div","cm");d.append(E("b","",m.n+": "),document.createTextNode(m.t));l.append(d)}l.scrollTop=1e6}
+function sendChat(){const i=$("chati"),t=i.value.trim().slice(0,200);if(!t||!gch||Date.now()-lastChat<800)return;lastChat=Date.now();i.value="";gch.send({type:"broadcast",event:"chat",payload:{n:names[me.id]||"?",t}})}
+$("chats").onclick=sendChat;$("chati").onkeydown=e=>{if(e.key=="Enter")sendChat()};
+async function rematch(g){const{data,error}=await sb.from("games").insert({status:"invite",tc_min:g.tc_min,tc_inc:g.tc_inc,white:g.black,black:g.white}).select().single();if(error)return alert(error.message);location.hash="g-"+data.id}
+$("brem").onclick=()=>rematch(game);
+function pgn(){const g=game,R={w:"1-0",b:"0-1",d:"1/2-1/2"}[g.result||(cur.end&&cur.end.r)]||"*",n=id=>names[id]||"?";let m="";cur.hist.forEach((x,k)=>{m+=(k%2?"":(k/2+1)+". ")+x+" "});
+ return`[Event "ChessTilt"]\n[Site "ChessTilt"]\n[Date "${new Date().toISOString().slice(0,10).replace(/-/g,".")}"]\n[White "${n(g.white)}"]\n[Black "${n(g.black)}"]\n[Result "${R}"]\n\n${m}${R}`}
+$("bpgn").onclick=()=>{if(!game||!cur)return;navigator.clipboard.writeText(pgn()).then(()=>{$("bpgn").textContent="✓ Copiado";setTimeout(()=>$("bpgn").textContent="📋 PGN",1500)}).catch(()=>prompt("Copie o PGN:",pgn()))};
+async function loadLive(){const b=$("live");if(!b)return;const{data}=await sb.from("games").select("id,white,black,tc_min,tc_inc").eq("status","active").order("created_at",{ascending:false}).limit(8),g=data||[];await loadNames(g.flatMap(x=>[x.white,x.black]));b.innerHTML="";
+ if(!g.length){b.textContent="Nenhuma partida ao vivo agora.";return}
+ for(const x of g){const r=E("div","fr");r.append(E("b","",(names[x.white]||"?")+" × "+(names[x.black]||"?")),E("span","mut",tl([x.tc_min,x.tc_inc])),Bt("👁 Assistir",()=>location.hash="g-"+x.id,"sec"));b.append(r)}}
+async function loadTop(){const b=$("topl");b.textContent="Carregando…";const{data}=await sb.from("profiles").select("username,rating").order("rating",{ascending:false}).limit(20);b.innerHTML="";
+ (data||[]).forEach((p,i)=>{const r=E("div","fr"),n=E("b","",p.username);n.onclick=()=>location.hash="u-"+p.username;r.append(E("span","rk0",["🥇","🥈","🥉"][i]||(i+1)+"º"),n,E("span","mut",p.rating));b.append(r)});if(!data||!data.length)b.textContent="Ninguém no ranking ainda."}
+addEventListener("keydown",e=>{if(!cur||!game||h().slice(0,2)!="g-"||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))return;const n=cur.hist.length,i=vi==null?n:vi,k={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:0,ArrowDown:n}[e.key];if(k!=null){e.preventDefault();gGo(k)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!game||game.local||h().slice(0,2)!="g-")return;sb.from("games").select("*").eq("id",game.id).maybeSingle().then(({data})=>{if(data){game=data;setClk(true);render()}})});
