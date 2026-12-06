@@ -44,14 +44,14 @@ function route(){const x=h()||"play";
  if(x.startsWith("g-")){$("game").style.display="flex";openGame(x.slice(2))}
  else if(x.startsWith("an-")){$("v-an").style.display="";anOpen(x.slice(3))}
  else if(x=="games"){$("v-games").style.display="";loadGames()}
- else if(x=="puz"){$("v-puz").style.display="";pz?pzDraw():pzNext()}
- else if(x=="top"){$("v-top").style.display="";loadTop()}
+ else if(x.split("-")[0]=="puz"){$("v-puz").style.display="";pzRoute(x)}
+ else if(x.split("-")[0]=="train"){$("v-train").style.display="";trainRoute(x)}
  else if(x=="set"){$("v-set").style.display=""}
  else if(x=="bots"){$("v-bots").style.display=""}
  else if(x=="friends"){$("v-friends").style.display="";loadFriends()}
  else if(x=="prof"||x.startsWith("u-")){$("v-prof").style.display="";profile(x=="prof"?null:x.slice(2))}
  else{$("v-play").style.display="";loadLive()}
- refresh()}
+  navFill();refresh()}
 document.querySelectorAll("#nav a[data-h]").forEach(a=>a.onclick=()=>{location.hash=a.dataset.h});
 window.addEventListener("hashchange",()=>me&&route());
 const del=async id=>{await sb.from("games").delete().eq("id",id);refresh()};
@@ -225,7 +225,5 @@ $("bpgn").onclick=()=>{if(!game||!cur)return;navigator.clipboard.writeText(pgn()
 async function loadLive(){const b=$("live");if(!b)return;const{data}=await sb.from("games").select("id,white,black,tc_min,tc_inc").eq("status","active").order("created_at",{ascending:false}).limit(8),g=data||[];await loadNames(g.flatMap(x=>[x.white,x.black]));b.innerHTML="";
  if(!g.length){b.textContent="Nenhuma partida ao vivo agora.";return}
  for(const x of g){const r=E("div","fr");r.append(E("b","",(names[x.white]||"?")+" × "+(names[x.black]||"?")),E("span","mut",tl([x.tc_min,x.tc_inc])),Bt("👁 Assistir",()=>location.hash="g-"+x.id,"sec"));b.append(r)}}
-async function loadTop(){const b=$("topl");b.textContent="Carregando…";const{data}=await sb.from("profiles").select("username,rating").order("rating",{ascending:false}).limit(20);b.innerHTML="";
- (data||[]).forEach((p,i)=>{const r=E("div","fr"),n=E("b","",p.username);n.onclick=()=>location.hash="u-"+p.username;r.append(E("span","rk0",["🥇","🥈","🥉"][i]||(i+1)+"º"),n,E("span","mut",p.rating));b.append(r)});if(!data||!data.length)b.textContent="Ninguém no ranking ainda."}
 addEventListener("keydown",e=>{if(!cur||!game||h().slice(0,2)!="g-"||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||""))return;const n=cur.hist.length,i=vi==null?n:vi,k={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:0,ArrowDown:n}[e.key];if(k!=null){e.preventDefault();gGo(k)}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!game||game.local||h().slice(0,2)!="g-")return;sb.from("games").select("*").eq("id",game.id).maybeSingle().then(({data})=>{if(data){game=data;setClk(true);render()}})});

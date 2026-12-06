@@ -2,21 +2,21 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><title>ChessTilt</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<link rel="stylesheet" href="style.css?v=3"></head>
+<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="extra.css?v=1"></head>
 <body>
 <div id="auth"><div class="ah"><div class="logo big" style="text-align:left">♞ Chess<span>Tilt</span></div><h1>Xadrez com seus amigos, sem complicação.</h1><ul><li>♟ Partidas ao vivo e desafios entre amigos</li><li>🧩 Puzzles com sistema de rating</li><li>🤖 Bots de 5 níveis para treinar</li></ul><div class="fx"><i>♞</i><i>♛</i><i>♜</i><i>♝</i><i>♚</i><i>♟</i></div><div class="ba">♞</div></div>
 <div class="af"><div class="fc"><div class="tabs"><button id="tin" class="on">Entrar</button><button id="tup">Criar conta</button></div><h2 id="atl">Bem-vindo de volta</h2><p class="mut" id="asb">Entre com seu usuário e senha.</p>
 <label class="fl">Usuário<input id="au" placeholder="seu_usuario" autocapitalize="off" autocomplete="username"></label>
 <label class="fl">Senha<div class="pwd"><input id="ap" type="password" placeholder="mínimo 6 caracteres" autocomplete="current-password"><button type="button" id="eye" aria-label="Mostrar senha">👁</button></div></label>
 <button class="btn wide" id="bin">Entrar</button><button class="btn wide" id="bup" style="display:none">Criar conta</button><p id="amsg"></p></div></div></div>
-<div id="app"><nav id="nav"><span class="nvi"></span><div class="logo">♞ Chess<span>Tilt</span></div>
-<a data-h="play"><i>♟</i><span>Jogar</span></a><a data-h="bots"><i>🤖</i><span>Bots</span></a><a data-h="puz"><i>🧩</i><span>Puzzles</span></a><a data-h="top"><i>🏆</i><span>Ranking</span></a><a data-h="friends"><i>👥</i><span>Amigos<em id="fb"></em></span></a><a data-h="games"><i>📋</i><span>Partidas</span></a><a data-h="prof"><i>👤</i><span>Perfil</span></a><a data-h="set"><i>⚙️</i><span>Config</span></a></nav>
+<div id="app"><nav id="nav"><span class="nvi"></span><div class="logo">♞ Chess<span>Tilt</span></div><div id="nu"></div>
+<a data-h="play"><i>♟</i><span>Jogar</span></a><a data-h="bots"><i>🤖</i><span>Bots</span></a><a data-h="puz"><i>🧩</i><span>Puzzles</span></a><a data-h="train"><i>🎓</i><span>Treinar</span></a><a data-h="friends"><i>👥</i><span>Amigos<em id="fb"></em></span></a><a data-h="games"><i>📋</i><span>Partidas</span></a><a data-h="prof"><i>👤</i><span>Perfil</span></a><a data-h="set"><i>⚙️</i><span>Config</span></a><div id="nf"></div></nav>
 <section id="main"><div id="bn"></div>
 <div class="view" id="v-play"><div class="card"><h2>Jogar online</h2><p class="mut">Escolha o tempo e entre na fila: você joga contra o primeiro jogador que aparecer.</p><div class="row" id="tcs"></div><p><button class="btn wide" id="bfind">Jogar</button></p></div><div class="card"><h3>Partidas ao vivo</h3><div id="live" class="gl"></div></div></div>
 <div class="view" id="v-bots"><div class="card"><h2>Jogar contra o computador</h2><p class="mut">Escolha a dificuldade. Partidas contra bots não valem rating.</p>
 <div class="row"><span class="mut">Jogar de</span><select id="bcol"><option value="r">Aleatório</option><option value="w">Brancas</option><option value="b">Pretas</option></select></div><div id="bl"></div></div></div>
-<div class="view" id="v-puz"><div class="card"><div class="pzs"><div><b id="pzr">800</b>rating</div><div><b id="pzk">0</b>sequência 🔥</div><div><b id="pzc">0</b>resolvidos</div></div><div class="mut" id="pzt"></div><div id="pzb"></div><div class="pzm" id="pzm"></div><div class="row" style="justify-content:center"><button class="btn" id="pzn">Próximo puzzle</button></div></div></div>
-<div class="view" id="v-top"><div class="card"><h2>Ranking</h2><div id="topl"></div></div></div>
+<div class="view" id="v-puz"></div>
+<div class="view" id="v-train"></div>
 <div class="view" id="v-set"><div class="card"><h2>Configurações</h2><div id="st"></div></div><div class="card"><button class="btn sec" id="out">Sair da conta</button></div></div>
 <div class="view" id="v-friends"><div class="card"><h2>Adicionar amigo</h2><div class="row"><input id="fu" placeholder="nome de usuário" autocapitalize="off"><button class="btn sm" id="bfa">Enviar pedido</button></div><p id="fmsg" class="mut"></p></div>
 <div class="card"><h2>Amigos</h2><div class="row"><span class="mut">Desafiar com tempo de</span><select id="ftc"></select></div><div id="fl"></div></div></div>
@@ -30,10 +30,13 @@
 </section></div><div id="over"><div></div></div><div id="promo"><div></div></div>
 <script src="engine.js?v=1"></script>
 <script src="config.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script src="bots.js?v=1"></script>
 <script src="settings.js?v=1"></script>
-<script src="puzzles.js?v=1"></script>
+<script src="pz-tatica.js?v=1"></script>
+<script src="pz-mate.js?v=1"></script>
+<script src="puzzles.js?v=2"></script>
+<script src="train.js?v=1"></script>
 <script src="analysis.js?v=1"></script>
-<script src="board.js?v=2"></script>
+<script src="board.js?v=3"></script>
 <script src="main.js?v=2"></script></body></html>
