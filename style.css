@@ -110,9 +110,9 @@ body.nocrd .sq b{display:none}
 .pc{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:inherit;line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",sans-serif;paint-order:stroke fill;text-shadow:none}
 .pc::before{content:attr(data-f)}
 .pc.pw{color:#fff;-webkit-text-stroke:.035em #1d1d1d}.pc.pb{color:#3a3a3a;-webkit-text-stroke:.035em #000}
-[data-ps="1"] .pc{-webkit-text-stroke:0}[data-ps="1"] .pc.pw::before{content:attr(data-o)}[data-ps="1"] .pc.pw,[data-ps="1"] .pc.pb{color:#1b1b1b}
-[data-ps="2"] .pc{font-family:Georgia,"Times New Roman",serif}[data-ps="2"] .pc.pw{color:#f6efe0;-webkit-text-stroke:.02em #6b4a1f;text-shadow:0 .05em 0 #b9965a,0 .09em .06em rgba(0,0,0,.45)}[data-ps="2"] .pc.pb{color:#33261a;-webkit-text-stroke:.02em #000;text-shadow:0 .05em 0 #6b5236,0 .09em .06em rgba(0,0,0,.5)}
-[data-ps="3"] .pc.pw{color:#c9fbff;-webkit-text-stroke:.02em #00e5ff;text-shadow:0 0 .12em #00e5ff}[data-ps="3"] .pc.pb{color:#2a0a24;-webkit-text-stroke:.03em #ff3d9a;text-shadow:0 0 .12em #ff3d9a}
+:is([data-ps="1"] .pc:not(.ps .pc),.ps[data-ps="1"] .pc){-webkit-text-stroke:0}:is([data-ps="1"] .pc:not(.ps .pc),.ps[data-ps="1"] .pc).pw::before{content:attr(data-o)}:is([data-ps="1"] .pc:not(.ps .pc),.ps[data-ps="1"] .pc).pw,:is([data-ps="1"] .pc:not(.ps .pc),.ps[data-ps="1"] .pc).pb{color:#1b1b1b}
+:is([data-ps="2"] .pc:not(.ps .pc),.ps[data-ps="2"] .pc){font-family:Georgia,"Times New Roman",serif}:is([data-ps="2"] .pc:not(.ps .pc),.ps[data-ps="2"] .pc).pw{color:#f6efe0;-webkit-text-stroke:.02em #6b4a1f;text-shadow:0 .05em 0 #b9965a,0 .09em .06em rgba(0,0,0,.45)}:is([data-ps="2"] .pc:not(.ps .pc),.ps[data-ps="2"] .pc).pb{color:#33261a;-webkit-text-stroke:.02em #000;text-shadow:0 .05em 0 #6b5236,0 .09em .06em rgba(0,0,0,.5)}
+:is([data-ps="3"] .pc:not(.ps .pc),.ps[data-ps="3"] .pc).pw{color:#c9fbff;-webkit-text-stroke:.02em #00e5ff;text-shadow:0 0 .12em #00e5ff}:is([data-ps="3"] .pc:not(.ps .pc),.ps[data-ps="3"] .pc).pb{color:#2a0a24;-webkit-text-stroke:.03em #ff3d9a;text-shadow:0 0 .12em #ff3d9a}
 .ps .pc{width:44px;height:44px;font-size:36px}
 #auth{max-width:none;margin:0;padding:0;min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
 .ah{overflow:hidden;padding:56px 7vw;background:radial-gradient(700px 500px at 20% 10%,#4d6a35 0,transparent 65%),linear-gradient(160deg,#2b3a22,#1b1a18);display:flex;flex-direction:column;justify-content:center;gap:18px}

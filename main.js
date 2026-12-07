@@ -1,5 +1,5 @@
 // Inicia o site (precisa ser o ULTIMO script)
-applyST();drawST();
+applyST();drawST();drawBots();
 boot();
 
 /* menus animados: indicador deslizante, ondas ao tocar e vibração no erro do login */

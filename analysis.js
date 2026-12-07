@@ -15,7 +15,7 @@ function engStart(url){return new Promise((ok,no)=>{let w;
  try{const u=URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(url)});`],{type:"text/javascript"}));w=new Worker(u)}catch(e){return no(e)}
  const e={w,on:null,fail:x=>{clearTimeout(t);no(x)}};const t=setTimeout(()=>{w.terminate();no(new Error("tempo esgotado"))},30000);
  w.onerror=x=>{x.preventDefault();clearTimeout(t);w.terminate();e.fail(new Error("falha ao carregar o motor"))};
- w.onmessage=m=>{const l=String(m.data);if(e.on)e.on(l);else if(l=="uciok"){w.postMessage("setoption name MultiPV value 2");w.postMessage("setoption name Hash value 32");clearTimeout(t);ok(e)}};
+ w.onmessage=m=>{const l=String(m.data);if(e.on)e.on(l);else if(l=="uciok"){w.postMessage("setoption name UCI_AnalyseMode value true");w.postMessage("setoption name Contempt value 0");w.postMessage("setoption name MultiPV value 2");w.postMessage("setoption name Hash value 32");clearTimeout(t);ok(e)}};
  eng=e;w.postMessage("uci")})}
 async function engLoad(){const id=anRun;let err;for(const u of SF_URLS){if(id!=anRun)break;try{return await engStart(u)}catch(e){err=e}}throw err||new Error("cancelado")}
 /* avalia uma posição: notas do ponto de vista de quem joga */
@@ -23,7 +23,7 @@ function evalPos(e,fen,depth){return new Promise((ok,no)=>{const pv={};const t=s
  e.fail=x=>{clearTimeout(t);no(x)};
  e.on=l=>{if(l.startsWith("info ")&&!/ (upper|lower)bound/.test(l)){const m=l.match(/multipv (\d+).* score (cp|mate) (-?\d+).* pv (.+)/);if(m)pv[m[1]]={type:m[2],v:+m[3],pv:m[4].split(" ")}}
   else if(l.startsWith("bestmove")){clearTimeout(t);e.on=()=>{};ok({a:pv[1],b:pv[2],best:l.split(" ")[1]})}};
- e.w.postMessage("position fen "+fen);e.w.postMessage("go depth "+depth+" movetime "+(depth>=17?8000:depth>=14?3000:1200))})}
+ e.w.postMessage("position fen "+fen);e.w.postMessage("go depth "+depth+" movetime "+(depth>=17?9000:depth>=14?4000:1800))})}
 const winP=x=>!x?50:x.type=="mate"?(x.v>0?100:0):100/(1+Math.exp(-.00368208*Math.max(-1500,Math.min(1500,x.v))));
 /* material que se ganha capturando numa casa (troca estática) */
 const val=p=>({P:1,N:3,B:3,R:5,Q:9,K:100})[p.toUpperCase()];
@@ -33,11 +33,12 @@ function isSac(s,m,pr){const got=s.b[m.to]?val(s.b[m.to]):m.ep?1:0,n=apply(s,m,p
  for(let i=0;i<64;i++){const p=n.b[i];if(!p||colOf(p)!=s.t||"PK".includes(p.toUpperCase()))continue;worst=Math.max(worst,see(n,i,0))}
  return worst-got>=2}
 function classify(k){const{R,E,moves}=an,s=R.states[k].s,ns=R.states[k+1].s,mv=moves[k],before=E[k],after=E[k+1];
- const wb=winP(before.a),wa=100-winP(after.a),isBest=before.best==mv;
- let loss=isBest?0:Math.max(0,wb-wa);const lg=legal(s),m=lg.find(x=>uci(x).slice(0,4)==mv.slice(0,4));
+ const wb=winP(before.a),isBest=before.best==mv,pvm=x=>x&&x.pv&&x.pv[0]&&x.pv[0].slice(0,4)==mv.slice(0,4);
+ let wa=100-winP(after.a);if(pvm(before.a))wa=wb;else if(pvm(before.b))wa=winP(before.b);
+ let loss=isBest?0:Math.max(0,wb-wa);if((wb>=90&&wa>=85)||wb<=8)loss=Math.min(loss,4);const lg=legal(s),m=lg.find(x=>uci(x).slice(0,4)==mv.slice(0,4));
  const line=moves.slice(0,k+1).join(" ")+" ";
  const prevLoss=k?an.res[k-1].loss:0,recap=k&&moves[k-1].slice(2,4)==mv.slice(2,4);
- let c=isBest?"best":loss<=2?"exc":loss<=5?"good":loss<=10?"inac":loss<=20?"mist":"blun";
+ let c=isBest?"best":loss<=2?"exc":loss<=5?"good":loss<=10?"inac":loss<=22?"mist":"blun";
  if(BOOK.some(b=>b.startsWith(line))){c="book";loss=0}
  else if(lg.length==1){c="forced";loss=0}
  else{const second=before.b?winP(before.b):null;
@@ -106,7 +107,7 @@ function anDraw(){if(!an)return;const{R,i,flip}=an,st=R.states[i],s=st.s,r=an.re
   if(r){cm.append(badge(r.c));t.append(E("b","",num+R.hist[i-1]+" — "+CLS[r.c][0]));let sub="Avaliação: "+evTxt(i);
    if(bm){const prev=R.states[i-1].s,m=legal(prev).find(m=>uci(m).slice(0,4)==bm.slice(0,4));if(m)sub+=" · Melhor era "+san(prev,m,bm[4]||"q",apply(prev,m,bm[4]||"q"))}
    t.append(E("div","mut",sub))}else t.append(E("b","",num+R.hist[i-1]));cm.append(t)}
- const ml=$("anm");ml.innerHTML="";R.hist.forEach((x,k)=>{if(k%2==0)ml.append(E("span","mut",k/2+1+"."));const sp=E("span",k+1==i?"cu":"");sp.dataset.k=k+1;if(an.res)sp.append(badge(an.res[k].c));sp.append(x);ml.append(sp)});
+ coachAn(cm,r,i);const ml=$("anm");ml.innerHTML="";R.hist.forEach((x,k)=>{if(k%2==0)ml.append(E("span","mut",k/2+1+"."));const sp=E("span",k+1==i?"cu":"");sp.dataset.k=k+1;if(an.res)sp.append(badge(an.res[k].c));sp.append(x);ml.append(sp)});
  const cu=ml.querySelector(".cu");ml.scrollTop=cu?cu.offsetTop-ml.clientHeight/2:0;
  drawGraph()}
 function anGo(k){if(!an)return;const v=Math.max(0,Math.min(an.N,k));if(v==an.i)return;const fw=v==an.i+1;an.i=v;anDraw();if(fw){const x=an.R.hist[v-1];snd(x.includes("#")?"mate":x.includes("+")?"check":x.includes("x")?"cap":"move")}}

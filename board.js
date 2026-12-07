@@ -9,7 +9,7 @@ Q:'<path d="M15 35q3-6 2-10h11q-1 4 2 10z"/><path d="M13 26L8 12l8 7 2-11 4.500 
 K:'<path d="M15 35q3-6 2-11h11q-1 5 2 11z"/><path d="M14 25c-7-6-3-14 4-12q3 1 4.500 4 1.500-3 4.500-4c7-2 11 6 4 12z"/><path d="M20.800 3h3.400v3.300h3.300v3.400h-3.300V16h-3.400V9.700h-3.300V6.300h3.300z"/>'};
 let css='';for(const k in body)for(const[c,a,b,line,det]of[["pw","#ffffff","#d9d0bd","#3d362c","#3d362c"],["pb","#6a6560","#25221f","#0d0c0b","#d8d2c8"]]){
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><defs><linearGradient id="g" x1="0" y1="0" x2="45" y2="12" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="${a}"/><stop offset=".85" stop-color="${b}"/></linearGradient></defs><style>path,circle,ellipse{fill:url(#g);stroke:${line};stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}.n{fill:none;stroke:${det}}.d{fill:${det};stroke:none}</style>${body[k]}${base}</svg>`;
- css+=`[data-ps="4"] .pc.${c}[data-p="${k}"]::before{content:"";width:100%;height:100%;background:url("data:image/svg+xml,${encodeURIComponent(svg)}") center/94% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}`}
+ css+=`:is([data-ps="4"] .pc:not(.ps .pc),.ps[data-ps="4"] .pc).${c}[data-p="${k}"]::before{content:"";width:100%;height:100%;background:url("data:image/svg+xml,${encodeURIComponent(svg)}") center/94% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}`}
  document.head.append(E("style","",css))})();
 
 /* ---------- tabuleiro fluido: só atualiza o que mudou e anima as peças ---------- */
@@ -40,9 +40,9 @@ function taken(b,col){const start={P:8,N:2,B:2,R:2,Q:1},pt={P:1,N:3,B:3,R:5,Q:9}
 
 /* fim de jogo */
 function showOver(end){const o=$("over"),d=o.firstChild,win=end.r==myc;d.innerHTML="";const g=game;
- d.append(E("div","ic",end.r=="d"?"🤝":win?"🏆":myc?"🏳️":"♚"),E("b","",end.r=="d"?"Empate":!myc?NAME[end.r]+" vencem":win?"Você venceu!":"Você perdeu"),E("div","mut",end.why||""),
+ d.append(E("div","ic",end.r=="d"?"🤝":win?"🏆":myc?"🏳️":"♚"),E("b","",end.r=="d"?"Empate":!myc?NAME[end.r]+" vencem":win?"Você venceu!":"Você perdeu"),E("div","mut",end.why||""),myc?coachBox(COACHES[ST.co||0],COACHES[ST.co||0].L[end.r=="d"?"draw":win?"win":"lose"]):"",
   Bt("🔍 Analisar partida",()=>{o.style.display="none";location.hash="an-"+g.id}),g.local?"":Bt("🔁 Revanche",()=>{o.style.display="none";rematch(g)}),
-  g.local?Bt("Jogar de novo",()=>{o.style.display="none";startBot(g.bot)},"sec"):Bt("Nova partida",()=>{o.style.display="none";location.hash="play"},"sec"),
+  g.local?Bt("Jogar de novo",()=>{o.style.display="none";startBot(g.bot,g.chx)},"sec"):Bt("Nova partida",()=>{o.style.display="none";location.hash="play"},"sec"),
   Bt("Ver tabuleiro",()=>o.style.display="none","sec"));o.style.display="grid"}
 $("over").onclick=e=>{if(e.target==$("over"))$("over").style.display="none"};
 

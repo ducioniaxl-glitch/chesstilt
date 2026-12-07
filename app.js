@@ -102,7 +102,7 @@ async function profile(un){const{data:p}=await sb.from("profiles").select("*").e
  let w=0,l=0,d=0;(data||[]).forEach(x=>{if(x.result=="d")d++;else if((x.result=="w")==(x.white==p.id))w++;else l++});
  const hd=E("div","phd"),tx=E("div");tx.append(E("h2","",p.username),E("div","mut","Membro desde "+new Date(p.created_at).toLocaleDateString("pt-BR")));hd.append(E("span","av",p.username[0].toUpperCase()),tx);
  const sts=E("div","sts");for(const[k,v]of[["Rating",p.rating],["Partidas",w+l+d],["Vitórias",w],["Derrotas",l],["Empates",d]]){const e=E("span","stat");e.append(E("b","",v),k);sts.append(e)}
- const bar=E("div","wdl");for(const[v,c]of[[w,"#81b64c"],[d,"#8d8a85"],[l,"#d9534f"]]){const i=E("i");i.style.cssText=`flex:${v};background:${c}`;bar.append(i)}box.append(hd,sts,bar)}
+ const bar=E("div","wdl");for(const[v,c]of[[w,"#81b64c"],[d,"#8d8a85"],[l,"#d9534f"]]){const i=E("i");i.style.cssText=`flex:${v};background:${c}`;bar.append(i)}box.append(hd,sts,bar);if(p.id==me.id)box.append(badgeBox())}
 async function openGame(id){leaveG();vi=null;lastHH="";pre=null;game=null;claiming=0;$("status").textContent="Carregando…";$("board").innerHTML="";$("moves").innerHTML="";
  if(id=="bot"){game=bg;if(!game){$("status").textContent="Nenhuma partida contra bot em andamento.";return}claiming=0;setClk(true);render();botTurn();return}
  const{data}=await sb.from("games").select("*").eq("id",id).maybeSingle();if(!data){$("status").textContent="Partida não encontrada.";return}

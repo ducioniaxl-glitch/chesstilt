@@ -1,17 +1,20 @@
 // Configuracoes: temas, estilos de peca e sons
 const TH=[["Verde","#eeeed2","#769656"],["Madeira","#f0d9b5","#b58863"],["Azul","#dee3e6","#8ca2ad"],["Roxo","#efefef","#8877b7"],["Cinza","#e0e0e0","#8a8a8a"],["Coral","#fbe9d0","#d9885f"]];
+TH.push(...SEAS.map(s=>s.th));const themeOk=i=>i<6||(ST.un||[]).includes(SEAS[i-6].id);
 const PSN=["Clássico","Diagrama","Relevo","Neon","Aura"],TG=[["snd","Sons"],["pre","Premove (jogar na vez do adversário)"],["hint","Mostrar lances possíveis"],["lm","Destacar o último lance"],["crd","Coordenadas no tabuleiro"],["anim","Animação das peças"]];
 let ST={snd:1,pre:1,hint:1,lm:1,crd:1,anim:1,th:0,ps:4,v:2};
 try{const o=JSON.parse(localStorage.getItem("chesstilt")||localStorage.getItem("chessaura")||"{}");if(o.v!=2){delete o.ps;o.v=2}Object.assign(ST,o)}catch(e){}
 function applyST(){const r=document.documentElement.style,t=TH[ST.th]||TH[0],c=document.body.classList;r.setProperty("--l",t[1]);r.setProperty("--d",t[2]);
  c.toggle("nohint",!ST.hint);c.toggle("nolm",!ST.lm);c.toggle("nocrd",!ST.crd);document.body.dataset.ps=ST.ps;
  try{localStorage.setItem("chesstilt",JSON.stringify(ST))}catch(e){}}
-function drawST(){const b=$("st");b.innerHTML="";
+function markST(){document.querySelectorAll("#st .swb").forEach((b,i)=>b.classList.toggle("on",i==ST.th));document.querySelectorAll("#st .ps").forEach(b=>b.classList.toggle("on",+b.dataset.ps==ST.ps));document.querySelectorAll("#st .cc").forEach((b,i)=>b.classList.toggle("on",i==(ST.co||0)))}
+function drawST(force){const b=$("st");if(b.children.length&&!force){markST();return}b.innerHTML="";
  for(const[k,l]of TG){const r=E("label","tg",null),c=E("input");c.type="checkbox";c.checked=!!ST[k];c.onchange=()=>{ST[k]=c.checked?1:0;applyST();if(k=="snd"&&c.checked)snd("move")};r.append(E("span","",l),c);b.append(r)}
  b.append(E("h3","","Tema do tabuleiro"));const g=E("div","sw");
- TH.forEach((t,i)=>{const x=E("button","swb"+(i==ST.th?" on":""));x.style.background=`linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)`;x.title=t[0];x.onclick=()=>{ST.th=i;applyST();drawST()};g.append(x)});b.append(g);
+ TH.forEach((t,i)=>{const lk=!themeOk(i),x=E("button","swb"+(lk?" lk":""));x.style.background=`linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)`;x.title=lk?"🔒 Vença o desafio do mês em Bots":t[0];
+  x.onclick=()=>{if(lk){bToast("🔒 Tema <b>"+t[0]+"</b> bloqueado<br><small>Vença o chefe do desafio do mês em Bots.</small>");return}ST.th=i;applyST();markST()};g.append(x)});b.append(g);
  b.append(E("h3","","Estilo das peças"));const q=E("div","sw");
- [4,0,1,2,3].forEach(i=>{const n=PSN[i];const x=E("button","ps"+(i==ST.ps?" on":""));x.dataset.ps=i;const p=E("span");p.innerHTML=pcs("N")+pcs("n");x.append(p,n);x.onclick=()=>{ST.ps=i;applyST();drawST()};q.append(x)});b.append(q)}
+ [4,0,1,2,3].forEach(i=>{const x=E("button","ps");x.dataset.ps=i;const p=E("span");p.innerHTML=pcs("N")+pcs("n");x.append(p,PSN[i]);x.onclick=()=>{ST.ps=i;applyST();markST()};q.append(x)});b.append(q);drawCoachPick(b);markST()}
 let AC=null;
 const SD={move:[[190,110,0,.1,.6,"triangle"],["n",1600,0,.04,.5]],
  cap:[[150,60,0,.16,.8,"triangle"],["n",900,0,.1,.9],[300,120,.02,.1,.3,"square"]],
